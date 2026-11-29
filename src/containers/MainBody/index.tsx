@@ -9,6 +9,7 @@ import {
 import { useJoinServerPrompt } from "../../states/joinServerPrompt";
 import { useServers } from "../../states/servers";
 import { useSettings } from "../../states/settings";
+import { useSettingsModal } from "../../states/settingsModal";
 import { useTheme } from "../../states/theme";
 import { sc } from "../../utils/sizeScaler";
 import { PING_TIMEOUT_VALUE } from "../../utils/query";
@@ -17,6 +18,7 @@ const MainView = memo(() => {
   const { selected: server } = useServers();
   const { nickName, setNickName, gtasaPath } = useSettings();
   const { theme } = useTheme();
+  const { show: showSettings } = useSettingsModal();
   const { showPrompt, setServer } = useJoinServerPrompt();
 
   const online = !!server && server.ping < PING_TIMEOUT_VALUE;
@@ -126,8 +128,8 @@ const MainView = memo(() => {
             </View>
             <Text style={styles.readyHint}>{installLabel}</Text>
           </View>
-          <TouchableOpacity style={styles.settingsButton} onPress={() => handlePlay()}>
-            <Text style={styles.settingsButtonText}>↻  KIỂM TRA</Text>
+          <TouchableOpacity style={styles.settingsButton} onPress={showSettings}>
+            <Text style={styles.settingsButtonText}>⚙  CÀI ĐẶT</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.playButton} onPress={handlePlay}>
             <Text style={styles.playIcon}>▶</Text>
@@ -161,7 +163,7 @@ const styles = StyleSheet.create({
   profileTabs: { borderBottomWidth: 1, borderBottomColor: "#25312C", paddingBottom: sc(13), marginBottom: sc(18), alignItems: "center" },
   profileTabActive: { color: "#EAF2ED", fontSize: sc(13), fontWeight: "900", letterSpacing: 0.5 },
   fieldLabel: { color: "#78877F", fontSize: sc(10), fontWeight: "800", letterSpacing: 1.5, marginBottom: sc(8) },
-  input: { height: sc(42), borderRadius: sc(9), borderWidth: 1, borderColor: "#26332E", backgroundColor: "#070B0B", paddingHorizontal: sc(12), color: "#F2F7F4", fontSize: sc(14), outlineStyle: "none" as any },
+  input: { height: sc(42), borderRadius: sc(9), borderWidth: 1, borderColor: "#26332E", backgroundColor: "#070B0B", paddingHorizontal: sc(12), color: "#F2F7F4", fontSize: sc(14) },
   serverStatusRow: { flexDirection: "row", alignItems: "center", marginTop: sc(18) },
   statusDot: { width: 8, height: 8, borderRadius: 8, marginRight: 8 },
   statusText: { color: "#C3CEC8", fontSize: sc(12), fontWeight: "700" },
