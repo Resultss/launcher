@@ -16,22 +16,22 @@ import {
 } from "react";
 import { StyleSheet, View } from "react-native";
 import { DEBUG_MODE, IN_GAME, IN_GAME_PROCESS_ID } from "./constants/app";
+import { createCustomServer } from "./constants/server";
 import LoadingScreen from "./containers/LoadingScreen";
 import { useIsWine, useWineCursorReset } from "./hooks/wine";
 import WindowTitleBar from "./containers/WindowTitleBar";
 import { changeLanguage } from "./locales";
 import { useGenericPersistentState } from "./states/genericStates";
-import { usePersistentServers } from "./states/servers";
+import { usePersistentServers, useServers } from "./states/servers";
 import { useTheme } from "./states/theme";
 import { throttle } from "./utils/debounce";
 import {
   checkIfProcessAlive,
-  fetchServers,
   fetchUpdateInfo,
   generateLanguageFilters,
 } from "./utils/helpers";
 import PerformanceMonitor from "./utils/performance";
-import { PING_TIMEOUT_VALUE } from "./utils/query";
+import { PING_TIMEOUT_VALUE, queryServer } from "./utils/query";
 import { sc } from "./utils/sizeScaler";
 
 const LOADING_WINDOW_SIZE = new LogicalSize(250, 300);
@@ -116,24 +116,15 @@ const App = memo(() => {
         await appWindow.show();
       }
 
-      // Reset favorite server list outdated cached data
-      const { favorites, updateInFavoritesList } =
-        usePersistentServers.getState();
-      if (Array.isArray(favorites) && favorites.length > 0) {
-        favorites.forEach((server) => {
-          server.ping = PING_TIMEOUT_VALUE;
-          server.playerCount = 0;
-          server.players = [];
-          server.rules = {} as typeof server.rules;
-          server.hasPassword = false;
-          updateInFavoritesList(server);
-        });
-      }
+      // This build targets one configured server instead of the public server directory.
+      const customServer = createCustomServer();
+      usePersistentServers.getState().setFavoritesList([customServer]);
+      useServers.getState().setServers([customServer]);
+      useServers.getState().setSelected(customServer);
+      queryServer(customServer, "favorites", "all");
 
-      // Run independent operations in parallel
+      // Keep launcher updates, but do not download the public server directory.
       await Promise.all([
-        // Start these operations without waiting
-        fetchServers(),
         generateLanguageFilters(),
         ...(IN_GAME ? [] : [fetchUpdateInfo()]),
       ]);
