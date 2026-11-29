@@ -31,7 +31,7 @@ import {
   generateLanguageFilters,
 } from "./utils/helpers";
 import PerformanceMonitor from "./utils/performance";
-import { PING_TIMEOUT_VALUE, queryServer } from "./utils/query";
+import { queryServer } from "./utils/query";
 import { sc } from "./utils/sizeScaler";
 
 const LOADING_WINDOW_SIZE = new LogicalSize(250, 300);
